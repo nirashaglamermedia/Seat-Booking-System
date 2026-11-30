@@ -16,8 +16,10 @@ export class HallsController {
         return this.hallService.findOneHall(hall_id);
     }
 
-    @Post()
-    createHall(@Body() data: Partial<Hall>){
+   @Post()
+    createHall(
+        @Body() data: Partial<Hall> & { seat_price: number },
+    ) {
         return this.hallService.createHall(data);
     }
 
