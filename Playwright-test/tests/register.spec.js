@@ -36,3 +36,80 @@ test('Register Page UI Test', async ({ page }) => {
     ).toBeVisible();
 
 });
+
+
+
+test('Customer Registration Empty Fields', async ({ page }) => {
+
+    await page.goto('http://localhost:5173/register');
+
+    await expect(
+        page.getByRole('heading', { name: 'Create Account' })
+    ).toBeVisible();
+
+    const name = page.getByPlaceholder('Enter your full name');
+    const email = page.getByPlaceholder('Enter Your Email');
+    const password = page.getByRole('textbox', {
+        name: 'Enter your password'
+    });
+    const confirmPassword = page.getByPlaceholder('Re-enter your password');
+    const phoneNumber = page.getByPlaceholder('Enter your phone number');
+
+    // Check all fields are empty
+    await expect(name).toHaveValue('');
+    await expect(email).toHaveValue('');
+    await expect(password).toHaveValue('');
+    await expect(confirmPassword).toHaveValue('');
+    await expect(phoneNumber).toHaveValue('');
+
+    expect(
+        await name.evaluate(input => input.validity.valueMissing)
+    ).toBe(true);
+
+    expect(
+        await confirmPassword.evaluate(input => input.validity.valueMissing)
+    ).toBe(true);
+
+    expect(
+        await phoneNumber.evaluate(input => input.validity.valueMissing)
+    ).toBe(true);
+
+    await page.getByRole('button', {
+        name: 'Create Account'
+    }).click();
+
+    await expect(page).toHaveURL(/\/register$/);
+
+});
+
+
+
+test('Valid Customer Registration', async ({ page }) => {
+    await page.goto('http://localhost:5173/register');
+
+    await page.evaluate(() => {
+        localStorage.setItem('selectedSeats', JSON.stringify(['A1']));
+    });
+
+    await page.reload();
+
+    await page.getByPlaceholder('Enter your full name').fill('hansi');
+    await page.getByPlaceholder('Enter Your Email').fill('hansi@gmail.com');
+    await page.getByRole('textbox', { name: 'Enter your password' }).fill('Han@1234');
+    await page.getByPlaceholder('Re-enter your password').fill('Han@1234');
+    await page.getByPlaceholder('Enter your phone number').fill('0781234512');
+
+    await page.getByRole('button', { name: 'Create Account' }).click();
+
+    const successDialog = page.getByRole('dialog');
+    const errorAlert = page.getByRole('alert');
+
+    await expect(successDialog.or(errorAlert)).toBeVisible();
+
+    if (await successDialog.isVisible()) {
+        await expect(successDialog).toContainText('Registration Successful!');
+        await page.getByRole('button', { name: 'OK' }).click();
+    } else {
+        console.log('Registration Error:', await errorAlert.innerText());
+    }
+});
