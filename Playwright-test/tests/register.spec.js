@@ -93,10 +93,10 @@ test('Valid Customer Registration', async ({ page }) => {
 
     await page.reload();
 
-    await page.getByPlaceholder('Enter your full name').fill('hansi');
-    await page.getByPlaceholder('Enter Your Email').fill('hansi@gmail.com');
-    await page.getByRole('textbox', { name: 'Enter your password' }).fill('Han@1234');
-    await page.getByPlaceholder('Re-enter your password').fill('Han@1234');
+    await page.getByPlaceholder('Enter your full name').fill('hansani');
+    await page.getByPlaceholder('Enter Your Email').fill('hansii@gmail.com');
+    await page.getByRole('textbox', { name: 'Enter your password' }).fill('Haan@1234');
+    await page.getByPlaceholder('Re-enter your password').fill('Haan@1234');
     await page.getByPlaceholder('Enter your phone number').fill('0781234512');
 
     await page.getByRole('button', { name: 'Create Account' }).click();
