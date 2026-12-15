@@ -233,6 +233,14 @@ function Login() {
                 Create Account
               </Link>
             </p>
+            <div className="text-center mb-3">
+              <Link
+                to="/forgot-password"
+                className="text-decoration-none"
+              >
+                Forgot Password?
+              </Link>
+            </div>
           </div>
         </div>
       </div>

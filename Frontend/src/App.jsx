@@ -38,6 +38,8 @@ import ModifiedTicket from "./components/modifiedTicket";
 import AddMovie from "./components/admin/movie/addMovie";
 import HallList from "./components/admin/halls/hallList";
 import AddHall from "./components/admin/halls/addHall";
+import ForgotPassword from "./components/forgotpassword";
+import ResetPassword from "./components/resetPassword";
 
 
 
@@ -53,6 +55,8 @@ const App = () => {
          <Route path="/adminLogin" element={<AdminLogin/>}/>
          <Route path="/movie-page/:movie_name" element={<MoviePage/>}/>
          <Route path="/seat-selection" element={<SeatSelection />} />
+         <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
          
         <Route element={<ProtectedRoute />}>
           
