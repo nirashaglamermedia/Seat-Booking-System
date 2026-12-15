@@ -15,6 +15,7 @@ import { MembershipsModule } from './memberships/memberships.module';
 import { MoviesModule } from './movies/movies.module';
 import { ShowtimesModule } from './showtimes/showtimes.module';
 import { HallsModule } from './halls/halls.module';
+import { MailService } from './mail/mail.service';
 
 @Module({
   imports: [
@@ -43,6 +44,6 @@ import { HallsModule } from './halls/halls.module';
   ],
 
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, MailService],
 })
 export class AppModule {}
