@@ -113,3 +113,87 @@ test('Valid Customer Registration', async ({ page }) => {
         console.log('Registration Error:', await errorAlert.innerText());
     }
 });
+
+test('Invalid Email Registration', async ({ page }) => {
+
+    await page.goto('http://localhost:5173/register');
+
+    await page.getByPlaceholder('Enter your full name')
+        .fill('Test User');
+
+    await page.getByPlaceholder('Enter Your Email')
+        .fill('invalid-email');
+
+    await page.getByRole('textbox', {
+        name: 'Enter your password'
+    }).fill('Test@1234');
+
+    await page.getByPlaceholder('Re-enter your password')
+        .fill('Test@1234');
+
+    await page.getByPlaceholder('Enter your phone number')
+        .fill('0781234512');
+
+    await page.getByRole('button', {
+        name: 'Create Account'
+    }).click();
+
+    await expect(page).toHaveURL(/\/register$/);
+
+});
+
+test('Invalid Phone number Registration', async ({ page }) => {
+
+    await page.goto('http://localhost:5173/register');
+
+    await page.getByPlaceholder('Enter your full name')
+        .fill('Test User');
+
+    await page.getByPlaceholder('Enter Your Email')
+        .fill('Tester@gmail.com');
+
+    await page.getByRole('textbox', {
+        name: 'Enter your password'
+    }).fill('Test@1234');
+
+    await page.getByPlaceholder('Re-enter your password')
+        .fill('Test@1234');
+
+    await page.getByPlaceholder('Enter your phone number')
+        .fill('07834512');
+
+    await page.getByRole('button', {
+        name: 'Create Account'
+    }).click();
+
+    await expect(page).toHaveURL(/\/register$/);
+
+});
+
+test('Weak Password Registration', async ({ page }) => {
+
+    await page.goto('http://localhost:5173/register');
+
+    await page.getByPlaceholder('Enter your full name')
+        .fill('Test User');
+
+    await page.getByPlaceholder('Enter Your Email')
+        .fill('weaktest@gmail.com');
+
+    await page.getByRole('textbox', {
+        name: 'Enter your password'
+    }).fill('123');
+
+    await page.getByPlaceholder('Re-enter your password')
+        .fill('123');
+
+    await page.getByPlaceholder('Enter your phone number')
+        .fill('0781134512');
+
+    await page.getByRole('button', {
+        name: 'Create Account'
+    }).click();
+
+    await expect(page).toHaveURL(/\/register$/);
+
+});

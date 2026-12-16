@@ -206,7 +206,7 @@ test('Deselect Selected Seat Test', async ({ page }) => {
     ).toContainText('0');
 });
 
-// 4. Booked Seat Selection Prevention Test
+
 test('Booked Seat Selection Prevention Test', async ({ page }) => {
 
     const seatData = [
