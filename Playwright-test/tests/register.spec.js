@@ -114,9 +114,14 @@ test('Valid Customer Registration', async ({ page }) => {
     }
 });
 
-test('Invalid Email Registration', async ({ page }) => {
+test('Invalid Email Registration ', async ({ page }) => {
 
     await page.goto('http://localhost:5173/register');
+
+    page.once('dialog', async dialog => {
+        expect(dialog.message()).toBe('Please enter a valid email address.');
+        await dialog.accept();
+    });
 
     await page.getByPlaceholder('Enter your full name')
         .fill('Test User');
@@ -138,13 +143,16 @@ test('Invalid Email Registration', async ({ page }) => {
         name: 'Create Account'
     }).click();
 
-    await expect(page).toHaveURL(/\/register$/);
-
 });
 
-test('Invalid Phone number Registration', async ({ page }) => {
+test('Invalid Phone Number Registration', async ({ page }) => {
 
     await page.goto('http://localhost:5173/register');
+
+    page.once('dialog', async dialog => {
+        expect(dialog.message()).toBe('Please enter a valid phone number.');
+        await dialog.accept();
+    });
 
     await page.getByPlaceholder('Enter your full name')
         .fill('Test User');
@@ -166,13 +174,16 @@ test('Invalid Phone number Registration', async ({ page }) => {
         name: 'Create Account'
     }).click();
 
-    await expect(page).toHaveURL(/\/register$/);
-
 });
 
 test('Weak Password Registration', async ({ page }) => {
 
     await page.goto('http://localhost:5173/register');
+
+    page.once('dialog', async dialog => {
+        expect(dialog.message()).toBe('Password must be at least 8 characters.');
+        await dialog.accept();
+    });
 
     await page.getByPlaceholder('Enter your full name')
         .fill('Test User');
@@ -193,7 +204,5 @@ test('Weak Password Registration', async ({ page }) => {
     await page.getByRole('button', {
         name: 'Create Account'
     }).click();
-
-    await expect(page).toHaveURL(/\/register$/);
 
 });

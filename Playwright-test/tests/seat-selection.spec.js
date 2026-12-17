@@ -73,10 +73,8 @@ async function mockSeatAPIs(page, seatData) {
     });
 }
 
-
 // 1. Seat Selection Page UI Test
 test('Seat Selection Page UI Test', async ({ page }) => {
-
     await page.goto('http://localhost:5173/');
 
     await page.evaluate(() => {
@@ -138,12 +136,9 @@ test('Seat Selection Page UI Test', async ({ page }) => {
     ).toBeVisible();
 });
 
-
 // 2. Available Seat Selection Test
 test('Available Seat Selection Test', async ({ page }) => {
-
     await mockSeatAPIs(page, createSeats(2));
-
     await openSeatSelection(page);
 
     const seats = page.locator('.ss-seats button');
@@ -163,12 +158,9 @@ test('Available Seat Selection Test', async ({ page }) => {
     ).toContainText('1');
 });
 
-
 // 3. Deselect Selected Seat Test
 test('Deselect Selected Seat Test', async ({ page }) => {
-
     await mockSeatAPIs(page, createSeats(2));
-
     await openSeatSelection(page);
 
     const seats = page.locator('.ss-seats button');
@@ -181,7 +173,6 @@ test('Deselect Selected Seat Test', async ({ page }) => {
         hasText: 'Booking Summary'
     });
 
-    // Select A1
     await firstSeat.click();
 
     await expect(summary).toContainText('A1');
@@ -190,13 +181,10 @@ test('Deselect Selected Seat Test', async ({ page }) => {
         summary.locator('.ss-line').first()
     ).toContainText('1');
 
-    // Wait until the seat button is enabled again
     await expect(firstSeat).toBeEnabled();
 
-    // Deselect A1
     await firstSeat.click();
 
-    // Verify seat is deselected
     await expect(
         summary.getByText('No seats selected')
     ).toBeVisible();
@@ -206,9 +194,8 @@ test('Deselect Selected Seat Test', async ({ page }) => {
     ).toContainText('0');
 });
 
-
+// 4. Booked Seat Selection Prevention Test
 test('Booked Seat Selection Prevention Test', async ({ page }) => {
-
     const seatData = [
         {
             seat_id: 1,
@@ -227,20 +214,15 @@ test('Booked Seat Selection Prevention Test', async ({ page }) => {
     ];
 
     await mockSeatAPIs(page, seatData);
-
     await openSeatSelection(page);
 
     const seats = page.locator('.ss-seats button');
 
     await expect(seats).toHaveCount(2);
 
-    // A1 should be disabled
     await expect(seats.nth(0)).toBeDisabled();
-
-    // A2 should be enabled
     await expect(seats.nth(1)).toBeEnabled();
 
-    // Select A2
     await seats.nth(1).click();
 
     const summary = page.locator('.ss-card').filter({
@@ -256,41 +238,112 @@ test('Booked Seat Selection Prevention Test', async ({ page }) => {
     await expect(summary).not.toContainText('A1');
 });
 
+// 5. Automatic Discount for 3rd Seat
 test('Automatic Discount for 3rd Seat', async ({ page }) => {
-
-    // Mock 3 available seats
     await mockSeatAPIs(page, createSeats(3));
-
-    // Open Seat Selection Page
     await openSeatSelection(page);
 
-    // Locate seat buttons
     const seats = page.getByRole('button', {
         name: /^[1-3]$/
     });
 
     await expect(seats).toHaveCount(3);
 
-    // Select first 3 seats
     for (let i = 0; i < 3; i++) {
         await seats.nth(i).click();
     }
 
-    // Booking Summary
     const summary = page.locator('.ss-card').filter({
         hasText: 'Booking Summary'
     });
 
-    // Verify selected seats
     await expect(summary).toContainText('A1');
     await expect(summary).toContainText('A2');
     await expect(summary).toContainText('A3');
 
-    // Verify seat count
     await expect(
         summary.locator('.ss-line').first()
     ).toContainText('3');
+});
 
-    
+// 7. No Seat Selected Test
+// 7. No Seat Selected Test
+test('No Seat Selected Test', async ({ page }) => {
 
+    await mockSeatAPIs(page, createSeats(3));
+
+    await openSeatSelection(page);
+
+    const summary = page.locator('.ss-card').filter({
+        hasText: 'Booking Summary'
+    });
+
+    // Booking Summary should be visible
+    await expect(summary).toBeVisible();
+
+    // Initially no seats should be selected
+    await expect(
+        summary.getByText('No seats selected')
+    ).toBeVisible();
+
+    // Verify that no seat names appear in the summary
+    await expect(summary).not.toContainText('A1');
+    await expect(summary).not.toContainText('A2');
+    await expect(summary).not.toContainText('A3');
+});
+
+// 6. Temporarily Locked Seat Prevention Test
+test('Temporarily Locked Seat Prevention Test', async ({ page }) => {
+
+    const seatData = [
+        {
+            seat_id: 1,
+            row_name: 'A',
+            seat_number: 1,
+            price: 1000,
+            status: 'Temporarily Locked'
+        },
+        {
+            seat_id: 2,
+            row_name: 'A',
+            seat_number: 2,
+            price: 1000,
+            status: 'Available'
+        }
+    ];
+
+    // Mock API responses
+    await mockSeatAPIs(page, seatData);
+
+    // Open Seat Selection Page
+    await openSeatSelection(page);
+
+    const seats = page.locator('.ss-seats button');
+
+    // Verify seat buttons
+    await expect(seats).toHaveCount(2);
+
+    // A1 is temporarily locked
+    await expect(seats.nth(0)).toBeDisabled();
+
+    // A2 is available
+    await expect(seats.nth(1)).toBeEnabled();
+
+    // Select available seat A2
+    await seats.nth(1).click();
+
+    const summary = page.locator('.ss-card').filter({
+        hasText: 'Booking Summary'
+    });
+
+    // Verify A2 is selected
+    await expect(summary).toContainText('A2');
+
+    // Verify only one seat is selected
+    await expect(
+        summary.locator('.ss-line').first()
+    ).toContainText('1');
+
+    // Verify A1 is not selected
+    await expect(summary).not.toContainText('A1');
 });

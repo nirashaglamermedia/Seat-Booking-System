@@ -47,24 +47,21 @@ test('Validation', async ({ page }) => {
     await expect(page).toHaveURL(/\/login$/);
 });
 
-test('Empty Email and Password Validation', async ({ page }) => {
+test('Empty Email and Password Popup', async ({ page }) => {
+
     await page.goto('http://localhost:5173/login');
 
-    await page.getByRole('button', {
-        name: 'Login'
-    }).click();
+    await page.getByRole('button', { name: 'Login' }).click();
 
     const popup = page.getByRole('dialog');
 
     await expect(popup).toBeVisible();
 
-    await expect(
-        popup.getByText('Please enter your email and password.')
-    ).toBeVisible();
+    await expect(popup).toContainText(
+        'Please enter your email and password.'
+    );
 
-    await popup.getByRole('button', {
-        name: 'OK'
-    }).click();
+    await popup.getByRole('button', { name: 'OK' }).click();
 
     await expect(popup).toBeHidden();
 
@@ -172,6 +169,20 @@ test('Valid Email and Password', async ({ page }) => {
     await page.getByRole('button', {
         name: 'Login'
     }).click();
+
+    const popup = page.getByRole('dialog');
+
+    await expect(popup).toBeVisible();
+
+    await expect(
+        popup.getByText('Login Successfully')
+    ).toBeVisible();
+
+    await popup.getByRole('button', {
+        name: 'OK'
+    }).click();
+
+    await expect(popup).toBeHidden();
 
     await expect(page).toHaveURL(/\/booking$/);
 
