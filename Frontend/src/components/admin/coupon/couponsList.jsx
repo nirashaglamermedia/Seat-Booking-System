@@ -278,7 +278,7 @@ const handleDelete = async (coupon_id) => {
                     : '-'}
                     </td>
                         <td>
-                      {coupon.expire_at
+                      {coupon.expires_at
                     ? new Date(coupon.expires_at).toLocaleDateString()
                     : '-'}
                     </td>
